@@ -88,6 +88,23 @@ class TestChapter2(unittest.TestCase):
         self.assertEqual(result["content"], "1025")
         self.assertFalse(result["is_error"])
 
+    def test_logs_usage_for_each_model_response_that_has_it(self):
+        m = load("02-tools")
+        first = reply(tool_use("calculator", {"expression": "6*7"}))
+        first.usage = NS(input_tokens=1234, output_tokens=56)
+        without_usage = reply(tool_use("get_time", {}, "toolu_2"))
+        last = reply(text("42"))
+        last.usage = NS(input_tokens=1500, output_tokens=0)
+        client = FakeClient(first, without_usage, last)
+        logs = []
+        self.assertEqual(m.run_agent(client, [], log=logs.append), "42")
+        self.assertEqual(logs, [
+            "  [usage] in=1,234 out=56",
+            '  -> calculator({"expression": "6*7"})',
+            "  -> get_time({})",
+            "  [usage] in=1,500 out=0",
+        ])
+
     def test_parallel_tools_and_errors_go_back_together(self):
         m = load("02-tools")
         client = FakeClient(

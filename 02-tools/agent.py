@@ -116,6 +116,9 @@ def run_tool(tools, block):
 def run_agent(client, messages, tools=TOOLS, log=print):
     for _ in range(MAX_STEPS):
         response = ask_claude(client, messages, tools)
+        usage = getattr(response, "usage", None)
+        if usage is not None:
+            log(f"  [usage] in={usage.input_tokens:,} out={usage.output_tokens:,}")
         messages.append({"role": "assistant", "content": response.content})
 
         if response.stop_reason == "refusal":

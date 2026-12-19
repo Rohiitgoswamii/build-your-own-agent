@@ -50,6 +50,8 @@ python 02-tools/agent.py
 
 Try: *"What's 2\*\*64, what time is it, and what's in README.md?"* and watch it call three tools.
 
+Watch the `[usage]` line after each model call: sending the growing conversation and tool results back adds input tokens on later calls.
+
 ## Try it yourself
 
 1. Add a `write_file` tool. (Chapter 3 shows a safe way.)
